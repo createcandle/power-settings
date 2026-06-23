@@ -5977,15 +5977,23 @@
 								action_dict['pipewire_id'] = pipewire_id;
 								action_dict['volume'] = parseInt(volume_slider_el.value);
 								if(this.debug){
-									console.log("power settings debug: set_audio volume: action_dict: ", action_dict);
+									console.log("power settings debug: set_audio: action_dict: ", action_dict);
 								}
 								window.API.postJson(
 						          `/extensions/${this.id}/api/ajax`,action_dict
 
 						        ).then((body) => {
 									if(this.debug){
-					                    console.log('power settings debug: set_audio volume response: ', body);
+					                    console.log('power settings debug: set_audio response: ', body);
 					                }
+
+									if(typeof body.state == 'boolean' && body.state == true){
+										volume_slider_el.classList.add('extension-power-settings-green-bg');
+										setTimeout(() => {
+											volume_slider_el.classList.remove('extension-power-settings-green-bg');
+										},300);
+									}
+
 									if(typeof body.pipewire_data != 'undefined'){
 										this.pipewire_data = body.pipewire_data;
 										//this.generate_audio_lists();
@@ -6267,12 +6275,19 @@
 			
 			
 			// rotation
-			if(typeof body.display1_rotated== 'boolean'){
-				document.getElementById('extension-power-settings-display1-rotate-checkbox').checked = body.display1_rotated;
+			if(typeof body.display1_rotation == 'boolean'){
+				document.getElementById('extension-power-settings-display1-rotate-checkbox').checked = body.display1_rotation;
 			}
-			if(typeof body.display2_rotated== 'boolean'){
-				document.getElementById('extension-power-settings-display2-rotate-checkbox').checked = body.display2_rotated;
+			else if(typeof body.display1_rotation == 'number'){
+				document.getElementById('extension-power-settings-display1-rotate-checkbox').checked = Boolean(body.display1_rotation);
 			}
+			if(typeof body.display2_rotation== 'boolean'){
+				document.getElementById('extension-power-settings-display2-rotate-checkbox').checked = body.display2_rotation;
+			}
+			else if(typeof body.display2_rotation == 'number'){
+				document.getElementById('extension-power-settings-display2-rotate-checkbox').checked = Boolean(body.display2_rotation);
+			}
+
 			
 			// power management 
 			if(typeof body.display1_power == 'boolean'){

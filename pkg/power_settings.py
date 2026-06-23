@@ -178,8 +178,8 @@ class PowerSettingsAPIHandler(APIHandler):
             else:
                 self.first_run = True
                 os.system('echo "Candle: power settings: first run" | sudo tee -a /dev/kmsg')
-                if os.path.isdir('/home/pi/.webthings'):
-                    os.system('touch /home/pi/.webthings/power_settings_first_run_done.txt')
+                #if os.path.isdir('/home/pi/.webthings'):
+                #    os.system('touch /home/pi/.webthings/power_settings_first_run_done.txt')
                 self.persistent_changed = True
         except Exception as ex:
             print("ERROR: Could not load persistent data (if you just installed the add-on then this is normal): " + str(ex))
@@ -1142,7 +1142,7 @@ class PowerSettingsAPIHandler(APIHandler):
                     if 'inverted' in display1_rotation_output:
                         self.display1_rotation = 180
                     
-            if self.display_port1_name:
+            if self.display_port2_name:
                 display2_rotation_output = run_command("DISPLAY=:0 xrandr --query --verbose | grep '" + str(self.display_port2_name) + "' | cut -d ' ' -f 6")
                 if display2_rotation_output:
                     self.display2_rotation = 0
@@ -1152,9 +1152,31 @@ class PowerSettingsAPIHandler(APIHandler):
                         self.display2_rotation = 270 # NOT SURE IF THIS IS RIGHT
                     if 'inverted' in display2_rotation_output:
                         self.display2_rotation = 180
+
+            
+            if os.path.exists(self.rotate_display_path):
+                if self.display1_rotation == 0:
+                    if self.DEBUG:
+                        print("WARNING, display 1 rotation mismatch, forcing to 180 from: ", self.display1_rotation)
+                    self.display1_rotation = 180
+                if self.display2_rotation == 0:
+                    if self.DEBUG:
+                        print("WARNING, display 2 rotation mismatch, forcing to 180 from: ", self.display2_rotation)
+                    self.display2_rotation = 180
+            else:
+                if self.display1_rotation == 180:
+                    if self.DEBUG:
+                        print("WARNING, display 1 rotation mismatch, forcing to 0 from: ", self.display1_rotation)
+                    self.display1_rotation = 0
+                if self.display2_rotation == 180:
+                    if self.DEBUG:
+                        print("WARNING, display 2 rotation mismatch, forcing to 0 from: ", self.display2_rotation)
+                    self.display2_rotation = 0
+                                
+
         except Exception as ex:
             if self.DEBUG:
-                print("caught exception in find_display_rotation: ", ex)
+                print("caught error in find_display_rotation: ", ex)
        
             
     
@@ -1634,28 +1656,24 @@ class PowerSettingsAPIHandler(APIHandler):
                                 state = False
                                 response = ''
                                 if self.exhibit_mode == False and self.pipewire_enabled:
-                                    state = True
-                                
+                                    
                                     if 'default_id' in request.body:
+                                        if self.DEBUG:
+                                            print("set_audio: setting default pipewire output to default_id: ", str(request.body['default_id']))
                                         response = run_command('wpctl set-default ' + str(request.body['default_id']))
                                         self.check_pipewire()
-                                        return APIResponse(
-                                          status=200,
-                                          content_type='application/json',
-                                          content=json.dumps({
-                                                  'state':state,
-                                                  'pipewire_enabled':self.pipewire_enabled,
-                                                  'pipewire_data':self.pipewire_data,
-                                                  'response':response
-                                                  }),
-                                        )
-                                        #pass
-                                    #if 'default_source' in request.body:
-                                    #    response = run_command('wpctl set-default ' + str(request.body['default_source']))
-                                
-                                    if 'pipewire_id' in request.body and 'volume' in request.body:
-                                        response = run_command('wpctl set-volume ' + str(request.body['pipewire_id']) + ' ' + str(request.body['volume']) + '%')
                                         state = True
+                                        
+                                    elif 'pipewire_id' in request.body and 'volume' in request.body:
+                                        if self.DEBUG:
+                                            print("set_audio: setting volume of pipewire_id: ", str(request.body['pipewire_id']), ", to: ", str(request.body['volume']))
+                                        response = run_command('wpctl set-volume ' + str(request.body['pipewire_id']) + ' ' + str(request.body['volume']) + '%')
+                                        #self.check_pipewire()
+                                        state = True
+                                        if self.DEBUG:
+                                            print("set_audio: wpctl set-volume output: ", response)
+                
+                                        
                                     
                                     #if 'sink_volume' in request.body and :
                                     #    pass
@@ -1669,6 +1687,8 @@ class PowerSettingsAPIHandler(APIHandler):
                                   content_type='application/json',
                                   content=json.dumps({
                                           'state':state,
+                                          'pipewire_enabled':self.pipewire_enabled,
+                                          'pipewire_data':self.pipewire_data,
                                           'response':response
                                           }),
                                 )
@@ -1681,7 +1701,8 @@ class PowerSettingsAPIHandler(APIHandler):
                                     respeaker_options_keys = ['','2mic-v1_0','2mic-v2_0','4mic','6mic']
                                     if self.exhibit_mode == False and 'selected_respeaker_type' in request.body and isinstance(request.body['selected_respeaker_type'],str):
                                         selected_respeaker_type = str(request.body['selected_respeaker_type'])
-                                        print("selected_respeaker_type: ", selected_respeaker_type)
+                                        if self.DEBUG:
+                                            print("selected_respeaker_type: ", selected_respeaker_type)
                                         if selected_respeaker_type in respeaker_options_keys:
                                             self.persistent_data['selected_respeaker_type'] = request.body['selected_respeaker_type']
                                             if 'respeaker' in self.persistent_data['config_txt_lines']:
@@ -1735,8 +1756,12 @@ class PowerSettingsAPIHandler(APIHandler):
                                 self.display_port1_name = ''
                                 self.display_port2_name = ''
                                 
+                                
+
                                 active_network_interfaces = run_command("ip --oneline link show up | awk -F ': |@' '!/<.*LOOPBACK.*>/ {print $2}'")
                                 
+
+
                                 # find /sys/devices -name "edid"
                                 
                                 try:
@@ -1906,8 +1931,8 @@ class PowerSettingsAPIHandler(APIHandler):
                                           'display2_name':self.display2_name,
                                           'display1_details':self.display1_details,
                                           'display2_details':self.display2_details,
-                                          'display1_rotated':self.display1_rotation,
-                                          'display2_rotated':self.display2_rotation,
+                                          'display1_rotation':self.display1_rotation,
+                                          'display2_rotation':self.display2_rotation,
                                           'display1_width':self.display1_width,
                                           'display1_height':self.display1_height,
                                           'display2_width':self.display2_width,
@@ -4822,7 +4847,7 @@ class PowerSettingsAPIHandler(APIHandler):
             self.pipewire_enabled = True
             self.pipewire_data = get_pipewire_audio_controls(self.DEBUG) # True = debug    
             if self.DEBUG:
-                print("pipewire data: " + str(self.pipewire_data))
+                print("pipewire data: ", json.dumps(self.pipewire_data,indent=2))
         else:
             if self.DEBUG:
                 print("WARNING, pipewire seems disabled")

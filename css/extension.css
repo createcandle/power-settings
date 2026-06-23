@@ -2123,15 +2123,17 @@ body:not(.kiosk) .extension-power-settings-hotspot-connected-devices-container a
 	font-weight:bold;
 }
 
-
+.extension-power-settings-green-bg{
+	background-color:green!important;
+}
 .extension-power-settings-green{
-	color:green;
+	color:green!important;
 }
 .extension-power-settings-orange{
-	color:orange;
+	color:orange!important;
 }
 .extension-power-settings-red{
-	color:red;
+	color:red!important;
 }
 
 .extension-power-settings-sparkline{

@@ -85,7 +85,7 @@ def valid_mac(mac):
     
 def get_pipewire_audio_controls(debug=False):
     if debug:
-        print("in get_pipewire_audio_controls.")
+        print("util: debug: in get_pipewire_audio_controls")
         #print("whoami?? " + str(run_command('strace -e connect pw-dump >/dev/null')))
     result = {'sinks':{},'sources':{},'default_audio_sink_name':None,'default_audio_sink_nice_name':None,'default_audio_sink_id':None,'default_audio_source_name':None,'default_audio_source_nice_name':None,'default_audio_source_id':None}
     nodes = {}
@@ -113,20 +113,20 @@ def get_pipewire_audio_controls(debug=False):
     lines.append(' id 999999, ')
     for line in lines:
         if debug:
-            print("pipewire node line: " + str(line))
+            print("util: get_pipewire_audio_controls debug: pipewire node line: " + str(line))
         if 'id ' in line and ',' in line:
             if debug:
-                print("\nid spotted in line")
+                print("\nutil: get_pipewire_audio_controls debug: id spotted in line")
             if 'id' in node:
                 if debug:
-                    print("id spotted in node too, adding it to nodes dict")
+                    print("util: get_pipewire_audio_controls debug: id spotted in node too, adding it to nodes dict")
                 if 'media_class' in node and (node['media_class'] == 'Audio/Sink' or node['media_class'] == 'Audio/Source'):
                     #if node['media_class'].startswith('Video/'):
                     #    pass
                     #else:
                 #elif 'object_path' in node:
                     if debug:
-                        print("\npipewire node - name_nick?: " + str(node))
+                        print("\nutil: get_pipewire_audio_controls debug: pipewire node - name_nick?: " + str(node))
                     nice_name = 'Audio output ' + str(node['id'])
                     if 'node_nick' in node:
                         nice_name = str(node['node_nick'])
@@ -145,7 +145,8 @@ def get_pipewire_audio_controls(debug=False):
                         if debug:
                             print("Volume: " + str(node['volume']))
                     except Exception as ex:
-                        print("Error getting pipewire node volume: " + str(ex))
+                        if debug:
+                            print("util: get_pipewire_audio_controls debug: caught error getting pipewire node volume: " + str(ex))
                         
                     #if 'capture' in node['object_path']:
                     if node['media_class'] == 'Audio/Source':
@@ -176,9 +177,9 @@ def get_pipewire_audio_controls(debug=False):
                 attr = str(parts[0]).replace('.','_')
                 val = str(parts[1]).replace('"','')
                 if debug:
-                    print("split into: " + str(parts))
-                    print("  attr: " + str(attr))
-                    print("  val : " + str(val))
+                    print("util: get_pipewire_audio_controls debug: split into: " + str(parts))
+                    print("util: get_pipewire_audio_controls debug:  attr: " + str(attr))
+                    print("util: get_pipewire_audio_controls debug:  val : " + str(val))
                     
                 node[attr.strip()] = val.strip()
                       
