@@ -63,21 +63,25 @@ else
   echo "The node version is 14 or less."
   case "${ADDON_ARCH}" in
   darwin-x64)
+    echo "using MAC OS compiler."
     install_osx_compiler
     build_native
     ;;
 
   linux-arm)
+    echo "using LINUX ARM32 compiler."
     install_linux_cross_compiler
     build_cross_compiled
     ;;
 
   linux-arm64)
+    echo "using LINUX ARM64 compiler."
     install_linux_cross_compiler
     build_cross_compiled
     ;;
 
   linux-x64)
+    echo "using LINUX X86-64 compiler."
     install_linux_cross_compiler
     build_cross_compiled
     ;;
