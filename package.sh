@@ -5,6 +5,8 @@ version=$(grep '"version"' manifest.json | cut -d: -f2 | cut -d\" -f2)
 # Setup environment for building inside Dockerized toolchain
 [ $(id -u) = 0 ] && umask 0
 
+ADDON_ARCH="$1"
+
 # Clean up from previous releases
 rm -rf *.tgz *.sha256sum package SHA256SUMS
 
