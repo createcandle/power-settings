@@ -63,12 +63,12 @@ echo -e 'ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev\nupdate_config=
 
 if [ -f $BOOT_DIR/webthings_gateway_version.txt ]; then
 	echo "gateway" > /home/pi/.webthings/etc/hostname
-	echo "127.0.0.1	localhost\n::1		localhost ip6-localhost ip6-loopback\nff02::1		ip6-allnodes\nff02::2		ip6-allrouters\n\n127.0.1.1	gateway" > /home/pi/.webthings/etc/hosts
+	echo -e "127.0.0.1	localhost\n::1		localhost ip6-localhost ip6-loopback\nff02::1		ip6-allnodes\nff02::2		ip6-allrouters\n\n127.0.1.1	gateway" > /home/pi/.webthings/etc/hosts
 	touch $BOOT_DIR/tunnel.txt
 	
 else
 	echo "candle" > /home/pi/.webthings/etc/hostname
-	echo "127.0.0.1	localhost\n::1		localhost ip6-localhost ip6-loopback\nff02::1		ip6-allnodes\nff02::2		ip6-allrouters\n\n127.0.1.1	candle" > /home/pi/.webthings/etc/hosts
+	echo -e "127.0.0.1	localhost\n::1		localhost ip6-localhost ip6-loopback\nff02::1		ip6-allnodes\nff02::2		ip6-allrouters\n\n127.0.1.1	candle" > /home/pi/.webthings/etc/hosts
 
 	if [ -f /home/pi/safe_mode/addons/power-settings/db.sqlite3 ]; then
 		# restore basic database
@@ -114,41 +114,81 @@ if [ -f $BOOT_DIR/candle_first_run_complete.txt ]; then
 fi
 
 # make sure data is removed from addons that remain
-rm -rf /home/pi/.webthings/data/candleappstore/*
-rm -rf /home/pi/.webthings/data/candle-theme/*
-rm -rf /home/pi/.webthings/data/power-settings/*
-rm -rf /home/pi/.webthings/data/webinterface/*
-rm -rf /home/pi/.webthings/data/hotspot/*
-rm -rf /home/pi/.webthings/data/followers/*
-rm -rf /home/pi/.webthings/data/privacy-manager/*
-rm -rf /home/pi/.webthings/data/photo-frame/*
+if [ -d /home/pi/.webthings/data/candleappstore ]; then
+	rm -rf /home/pi/.webthings/data/candleappstore/*
+	mkdir /home/pi/.webthings/data/candleappstore/web_cache
+	mkdir /home/pi/.webthings/data/candleappstore/web_cache/icons
+	mkdir /home/pi/.webthings/data/candleappstore/web_cache/screenshots
+	chown -R pi:pi /home/pi/.webthings/data/candleappstore/web_cache
+fi
+if [ -d /home/pi/.webthings/data/candle-theme ]; then
+	rm -rf /home/pi/.webthings/data/candle-theme/*
+fi
+if [ -d /home/pi/.webthings/data/power-settings ]; then
+	rm -rf /home/pi/.webthings/data/power-settings/*
+fi
+if [ -d /home/pi/.webthings/data/webinterface ]; then
+	rm -rf /home/pi/.webthings/data/webinterface/*
+fi
+if [ -d /home/pi/.webthings/data/hotspot ]; then
+	rm -rf /home/pi/.webthings/data/hotspot/*
+fi
+if [ -d /home/pi/.webthings/data/followers ]; then
+	rm -rf /home/pi/.webthings/data/followers/*
+fi
+if [ -d /home/pi/.webthings/data/privacy-manager ]; then
+	rm -rf /home/pi/.webthings/data/privacy-manager/*
+fi
+if [ -d /home/pi/.webthings/data/photo-frame ]; then
+	rm -rf /home/pi/.webthings/data/photo-frame/*
+	mkdir /home/pi/.webthings/data/photo-frame/photos
+	chown pi:pi /home/pi/.webthings/data/photo-frame/photos
+fi
+
 if [ -d /home/pi/.webthings/data/welcome ]; then
     rm -rf /home/pi/.webthings/data/welcome/*
 fi
 if [ -d /home/pi/.webthings/data/tutorial ]; then
     rm -rf /home/pi/.webthings/data/tutorial/*
 fi
-rm -rf /home/pi/.webthings/data/network-presence-detection-adapter/*
-rm -rf /home/pi/.webthings/data/internet-radio/*
-rm -rf /home/pi/.webthings/data/scenes/*
-rm -rf /home/pi/.webthings/data/dashboard/*
+if [ -d /home/pi/.webthings/data/network-presence-detection-adapter ]; then
+	rm -rf /home/pi/.webthings/data/network-presence-detection-adapter/*
+fi
+if [ -d /home/pi/.webthings/data/internet-radio ]; then
+	rm -rf /home/pi/.webthings/data/internet-radio/*
+fi
+if [ -d /home/pi/.webthings/data/scenes ]; then
+	rm -rf /home/pi/.webthings/data/scenes/*
+fi
+if [ -d /home/pi/.webthings/data/dashboard ]; then
+	rm -rf /home/pi/.webthings/data/dashboard/*
+fi
 if [ -f /home/pi/.webthings/addons/dashboard/persistence.json ]; then
     mkdir -p /home/pi/.webthings/data/dashboard
     cp /home/pi/.webthings/addons/dashboard/persistence.json /home/pi/.webthings/data/dashboard/persistence.json
     chown -R pi:pi /home/pi/.webthings/data/dashboard
     chmod 755 /home/pi/.webthings/data/dashboard/persistence.json
 fi
-if [ -f "$BOOT_DIR/keep_matter.txt" ]; then
-    echo "Factory reset is allowing Matter devices to remain"
-else
-    echo "Factory reset: also resetting Matter"
-    rm -rf /home/pi/.webthings/data/matter-adapter/*
+rm -rf /home/pi/.webthings/data/matter-adapter/*
+if [ -d /home/pi/.webthings/hasdata/ ]; then
+	rm -rf /home/pi/.webthings/hasdata/*
 fi
-rm -rf /home/pi/.webthings/hasdata/*
-rm -rf /home/pi/.webthings/data/energyuse/*
-rm -rf /home/pi/.webthings/data/networkscanner/*
+if [ -d /home/pi/.webthings/data/energyuse ]; then
+	rm -rf /home/pi/.webthings/data/energyuse/*
+fi
+if [ -d /home/pi/.webthings/data/networkscanner ]; then
+	rm -rf /home/pi/.webthings/data/networkscanner/*
+fi
+if [ -d /home/pi/.webthings/data/seashell ]; then
+	rm -rf /home/pi/.webthings/data/seashell/*
+fi
 
+rm $BOOT_DIR/candle_hotspot_name.txt
 rm $BOOT_DIR/candle_hotspot_net_number.txt
+rm $BOOT_DIR/candle_hotspot_block_ip4_internet.txt
+rm $BOOT_DIR/candle_hotspot_block_ip6_internet.txt
+rm $BOOT_DIR/candle_hotspot_force_uap0.txt
+rm $BOOT_DIR/candle_disable_wifi_pmf.txt
 touch $BOOT_DIR/candle_hotspot.txt
 echo "smarthome" > $BOOT_DIR/candle_hotspot_password.txt
 
@@ -190,13 +230,19 @@ else
     rm -rf /home/pi/.webthings/var/lib/bluetooth/*
 fi
 
+if [ -f "$BOOT_DIR/keep_matter.txt" ]; then
+    echo "Factory reset is allowing Matter devices to remain paired"
+else
+    echo "Factory reset: also removing Matter pairings"
+    rm -rf /home/pi/.webthings/data/matter-adapter/*
+fi
 
 # Try to create the hostname symbolic links
 #if [ -f /home/pi/.webthings/etc/hosts-bak ]; then
 #  echo "candle" > /home/pi/.webthings/etc/hostname
 #  cp /home/pi/.webthings/etc/hosts-bak /home/pi/.webthings/etc/hosts
 #fi
-#echo "127.0.0.1	localhost\n::1		localhost ip6-localhost ip6-loopback\nff02::1		ip6-allnodes\nff02::2		ip6-allrouters\n\n127.0.1.1	candle" > /home/pi/.webthings/etc/hosts
+#echo -e "127.0.0.1	localhost\n::1		localhost ip6-localhost ip6-loopback\nff02::1		ip6-allnodes\nff02::2		ip6-allrouters\n\n127.0.1.1	candle" > /home/pi/.webthings/etc/hosts
 #rm /etc/hostname
 #rm /etc/hosts
 #ln -s /home/pi/.webthings/etc/hostname /etc/hostname
@@ -227,8 +273,6 @@ echo "machine ID after: "
 cat /etc/machine-id
 
 
-rm $BOOT_DIR/candle_swap_enabled.txt
-
 # If a respeaker hat is plugged in, the ReSpeaker code will recreate this file each boot
 rm /etc/asound.conf
 
@@ -257,38 +301,68 @@ rm $BOOT_DIR/rotate180.txt
 rm $BOOT_DIR/keep_z2m.txt
 rm $BOOT_DIR/keep_bluetooth.txt
 rm $BOOT_DIR/keep_matter.txt
-rm $BOOT_DIR/write_enabled.txt
+rm $BOOT_DIR/candle_swap_enabled.txt
+rm $BOOT_DIR/write_enabled.txt # no longer used?
 rm $BOOT_DIR/candle_respeaker.txt
 rm $BOOT_DIR/candle_rw_once.txt
 rm $BOOT_DIR/candle_rw_keep.txt
-rm $BOOT_DIR/candle_log.txt
+
 rm $BOOT_DIR/debug.txt
 rm $BOOT_DIR/raspinfo.txt
 rm $BOOT_DIR/candle_hardware_clock.txt
 rm $BOOT_DIR/candle_cutting_edge.txt
-touch $BOOT_DIR/hide_mouse_pointer.txt
+touch $BOOT_DIR/candle_hide_mouse_pointer.txt
 rm $BOOT_DIR/bootup_actions.sh
 rm $BOOT_DIR/bootup_actions_failed.sh
-rm $BOOT_DIR/developer.txt
+
 rm $BOOT_DIR/candle_set_wifi.txt
 rm $BOOT_DIR/candle_set_wifi_detected_networks.txt
+rm $BOOT_DIR/candle_wifi_power_save.txt
 rm $BOOT_DIR/candle_safe_mode.txt
 rm $BOOT_DIR/candle_update.txt
+rm $BOOT_DIR/candle_make_emergency_backup.txt
+rm $BOOT_DIR/generate_debug.txt
+rm $BOOT_DIR/generate_raspinfo.txt
+#rm $BOOT_DIR/candle_forget_wifi.txt
+#rm $BOOT_DIR/candle_forget_users.txt
+rm $BOOT_DIR/candle_delete_these_addons.txt
+rm $BOOT_DIR/candle_install_these_addons.txt
+#rm $BOOT_DIR/candle_reset_database.txt
+rm $BOOT_DIR/candle_skip_store_check.txt
+
+rm $BOOT_DIR/do_not_use_repeaker_hat.txt
+
+
+
+# KIOSK
+rm $BOOT_DIR/candle_kiosk_forced.txt
+echo "http://localhost:8080" > $BOOT_DIR/candle_kiosk.txt
+rm $BOOT_DIR/candle_kiosk_disabled.txt
+
 rm $BOOT_DIR/emergency.txt
 if [ -f $BOOT_DIR/candle_first_run_complete.txt ]; then
+	rm $BOOT_DIR/developer.txt
+	echo "" > $BOOT_DIR/candle_log.txt
 	rm $BOOT_DIR/candle_recovery_type.txt
 	rm $BOOT_DIR/candle_stay_in_recovery.txt
+else
+	echo "Candle disk image created on $(date -I)" > $BOOT_DIR/candle_log.txt
 fi
 rm $BOOT_DIR/candle_last_known_ip_address.txt
 
 # only a log of factory resets is kept internally.
-factory_resets="$(cat /home/pi/.webthings/candle.log | grep factory reset)"
-echo "Factory resets overview:"
-echo "$factory_resets"
-echo
-echo "$factory_resets" > /home/pi/.webthings/candle.log
-echo "$(date) - factory reset"
+if [ -f /home/pi/.webthings/candle.log ]; then
+	factory_resets="$(cat /home/pi/.webthings/candle.log | grep factory reset)"
+	echo "Factory resets overview:"
+	echo "$factory_resets"
+	echo
+	echo "$factory_resets" > /home/pi/.webthings/candle.log
+	echo "$(date) - factory reset"
+fi
 
+
+echo "iw reg get: "
+iw reg get
 
 echo " "
 echo " "
@@ -299,6 +373,8 @@ echo "Shutting down Raspberry Pi..."
 echo "Wait a few seconds before you take the SD card from the Raspberry Pi"
 echo " "
 echo " "
+
+
 
 # clear Bash history
 echo "sudo /home/pi/candle/debug.sh" > /home/pi/.bash_history
@@ -361,5 +437,11 @@ echo "Deleting NetworkManager Wifi connections"
 nmcli --terse connection show | grep 802-11-wireless | cut -d : -f 1 | while read name; do nmcli connection delete "$name"; done
 
 echo "prepare_for_disk_image: DONE"
+
+systemctl stop NetworkManager.service
+
+if [ -d /var/lib/NetworkManager ]; then
+  rm -rf /var/lib/NetworkManager/*
+fi
 
 shutdown -P now
