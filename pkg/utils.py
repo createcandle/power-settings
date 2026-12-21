@@ -7,14 +7,7 @@ import subprocess
 
 def run_safe_command(cmd, timeout_seconds=60):
     try:
-        return subprocess.check_output(str(cmd).split()).decode('UTF-8')
-        
-        result_string = subprocess.check_output(str(cmd).split())
-        if type(result_string) == 'bytes':
-            #print("run_safe_command: result string was bytes")
-            #result_string = result_string.split(b'\x00')
-            result_string = result_string.decode('UTF-8')
-        return result_string
+        return subprocess.check_output(str(cmd).split(), timeout=timeout_seconds).decode('UTF-8')
     except Exception as ex:
         print("run_safe_command: caught error: "  + str(ex) + ", cmd was: " + str(cmd))
     
@@ -39,19 +32,7 @@ def run_command(cmd, timeout_seconds=60):
         p = subprocess.run(cmd, env=my_env, timeout=timeout_seconds, stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True, universal_newlines=True, text=True)
 
         if p.returncode == 0:
-            result_string = p.stdout;
-            if type(result_string) == 'bytes':
-                #print("result string was bytes: ", result_string)
-                result_string = result_string.split(b'\x00')
-                result_string = result_string.decode('UTF-8')
-                
-                #result_string = result_string.replace(b'\x00','')
-            #result_string = result_string.replace('\x00','')
-            #print("result_string: ", type(result_string))
-            
-            #if type(result_string) != 'str':
-            #    result_string = result_string.decode('UTF-8')
-            #print("command ran succesfully")
+            result_string = p.stdout
             return result_string #p.stdout.decode('UTF-8') #.decode('utf-8')
             #yield("Command success")
         else:

@@ -181,8 +181,8 @@ else
                         mv ./package "/home/pi/.webthings/addons/$directory"
                         chown -R pi:pi "/home/pi/.webthings/addons/$directory"
                         chmod -R 0755 "/home/pi/.webthings/addons/$directory"
-                        echo "Candle: succesfully downloaded missing addon: $directory" >> /dev/kmsg
-                        echo "Candle: restoring backup: succesfully downloaded addon: $directory" >> $BOOT_DIR/candle_log.txt
+                        echo "Candle: successfully downloaded missing addon: $directory" >> /dev/kmsg
+                        echo "Candle: restoring backup: successfully downloaded addon: $directory" >> $BOOT_DIR/candle_log.txt
                     fi
                     rm missing.tar
                 else

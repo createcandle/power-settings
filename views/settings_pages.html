@@ -118,7 +118,7 @@
 		
 		<div class="extension-power-settings-area extension-power-settings-show-if-https">
 			<p>If for some reason you wish to go to the non-secure version, you can do so by by opening the URL with /settings appended to it. This will skip the "upgrade to https security" process.</p>
-			<button id="extension-power-settings-security-go-to-unsecure-button" class="text-button">Switch to unsecure version</button>
+			<button id="extension-power-settings-security-go-to-unsecure-button" class="text-button">Switch to insecure version</button>
 				
 		</div>
 		
@@ -382,7 +382,6 @@
 					</div>
 				</div>
                 <div id="extension-power-settings-system-warnings" class="extension-power-settings-flex"></div>
-                <div id="extension-power-settings-power-supply-voltage"></div>
             </div>
 			
 		</div>
@@ -518,7 +517,7 @@
 	        </div>
 			// -->
 			
-			<p>Select your prefered default audio devices. You can set the main volume of speakers, or adjust the sensitivity of microphones.</p><p>Note that individual addons or devices may still adjust their volume level independently.<p>
+			<p>Select your preferred default audio devices. You can set the main volume of speakers, or adjust the sensitivity of microphones.</p><p>Note that individual addons or devices may still adjust their volume level independently.</p>
 			<div id="extension-power-settings-audio-test-buttons-container" class="extension-power-settings-flex-between extension-power-settings-flex-column-when-narrow">
 				<button id="extension-power-settings-test-microphone-button" class="text-button extension-power-settings-full-width-when-narrow" style="display:none">🎤 &nbsp;Test microphone</button>
 				<button id="extension-power-settings-test-speakers-button" class="text-button extension-power-settings-full-width-when-narrow" style="display:none">🔈 Test speakers</button>
@@ -744,7 +743,7 @@
 				<p>This will automatically restart your controller and reload this page once complete.</p>
             </div>
 			<div id="extension-power-settings-reinstall-candle-store-failed-container" class="extension-power-settings-hidden">
-				<p>Installing the Candle Store seems to have failed.<p>
+				<p>Installing the Candle Store seems to have failed.</p>
 			</div>
 			
 		</div>
@@ -784,9 +783,9 @@
                 <ol>
                     <li>Create a backup of your system (settings -> backup).</li>
                     <li>Flash the latest version of the Candle controller to an SD card. The steps to do this are explained on candlesmarthome.com.</li>
-                    <li>Turn off the Candle controller.
+                    <li>Turn off the Candle controller.</li>
                     <li>Replace the current SD card in your Candle controller with the new one.</li>
-                    <li>Turn on the Candle controller. If it's not connected via a network cable, then connect to it's WiFi hotspot using password 'smarthome'.</li>
+                    <li>Turn on the Candle controller. If it's not connected via a network cable, then connect to its WiFi hotspot using password 'smarthome'.</li>
 					<li>Open 'candle.local' in your browser, then create an account again. This is only a temporary account, as the backup will overwrite it later.</li>
                     <li>Restore the backup (settings -> backup). This will also restore your original network settings and user account.</li>
                 </ol>
@@ -868,7 +867,7 @@
 			<p>Your Candle Controller has three main partitions: two 'system partitions', and one 'user partition'. Think of them as large chunks of storage space.</p>
 			<p>Your installed addons and personal data is on the user partition, and is perfectly safe there. The update process doesn't touch it.</p>
 			<p>The version of Candle you're using is running on the A system partition. The other system partition, B, is not being used.</p>
-			<p>When a big Candle update is installed, the new version is downloaded to the inactive B partition. Once the download is complete you can try to switch over to the B system partiton. If that's succesful, then the B partition becomes the active one.</p>
+			<p>When a big Candle update is installed, the new version is downloaded to the inactive B partition. Once the download is complete you can try to switch over to the B system partition. If that's successful, then the B partition becomes the active one.</p>
 			<p>And so on</p>
 			<p>Then if there's another update available, then it will be downloaded to whichever partition is inactive. And so the system keeps switching between A and B.</p>
 			<p>The nice thing about this "A-B method" is that it's very robust and safe. If switching to the new version fails for some reason, then the system automatically falls back to using the 'old' version.</p>
@@ -951,7 +950,7 @@
 
                 <div id="extension-power-settings-system-update-overlay-still-enabled-container" class="extension-power-settings-area" style="display: none;">
                     <p>Before you can install the update the system's disk protection must first be disabled. After the system update is complete this protection will automatically be re-enabled.</p>
-                    <p>This step will reboot your sytem.</p>
+                    <p>This step will reboot your system.</p>
                     <div class="extension-power-settings-form-system-update">
                         <span></span>
                         <button id="extension-power-settings-system-update-disable-overlay-button" class="text-button">Disable disk protection</button>
@@ -1013,7 +1012,7 @@
                 </div>
 
                 <div id="extension-power-settings-system-update-error" style="display: none;">
-                    <h3>An error seems to have occured</h3>
+                    <h3>An error seems to have occurred</h3>
                     <p>You can try running the update again. Make sure to plug in a network cable to avoid download issues.</p>
                     <button id="extension-power-settings-system-update-show-log-button" class="text-button">Show log</button>
                     <button id="extension-power-settings-system-update-retry-button" class="text-button">Retry</button>
@@ -1067,7 +1066,7 @@
                 <li>Then it copies the new Candle system over the old one.</li>
                 <li>Once complete it sets the system to start from the upgraded main Candle system again, and reboots.</li>
             </ol>
-            <p>It's vital that the upgrade process is not interupted. Depending on your internet speed this process should take between 30 minutes and 2 hours.</p>
+            <p>It's vital that the upgrade process is not interrupted. Depending on your internet speed this process should take between 30 minutes and 2 hours.</p>
             
             <p id="extension-power-settings-low-memory-hint" style="display:none">Note: the update will take longer because your system has less than 2 gigabytes of memory.</p>
             
@@ -1100,6 +1099,7 @@
                 </div>
                 <h3>UPGRADING</h3>
                 <p>Your controller will be offline until the process is complete.</p>
+                <p id="extension-power-settings-switch-to-recovery-message"></p>
             </div>
             
         </div>

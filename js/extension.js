@@ -771,7 +771,7 @@
 				// SSH checkbox
                 document.getElementById('enable-ssh-checkbox').addEventListener('change', () => {
                     if(this.debug){
-                        console.log('power settings debug: enable-ssh-checkbox alue changed');
+                        console.log('power settings debug: enable-ssh-checkbox value changed');
                     }
             
                     const checkbox_state = document.getElementById('enable-ssh-checkbox').checked;
@@ -1365,7 +1365,7 @@
 		                        }
 		                    ).then((body) => {
 		                        if(this.debug){
-		                            console.log("power settings debug: install_cutting_edge_app_store reponse: ", body);
+		                            console.log("power settings debug: install_cutting_edge_app_store response: ", body);
 		                        }
 								if(typeof body.state != 'undefined'){
 									if(body.state == true){
@@ -1441,7 +1441,7 @@
 		                        }
 		                    ).then((body) => {
 		                        if(this.debug){
-		                            console.log("power settings: install_cutting_edge_app_store reponse: ", body);
+		                            console.log("power settings: install_cutting_edge_app_store response: ", body);
 		                        }
 								if(typeof body.state != 'undefined'){
 									if(body.state == true){
@@ -1572,13 +1572,13 @@
 										
 										window.API.setAddonSetting(addon_id, false)
                                         .then((result) => {
-											this.flash_message(addon_id + " addon stopped succesfully");
+											this.flash_message(addon_id + " addon stopped successfully");
                                         })
 										.catch((err) => {
 											if(this.debug){
-												console.error("power settings debug: caught error stopping addon before: ", release_addon_id, err);
+												console.error("power settings debug: caught error stopping addon before: ", addon_id, err);
 											}
-											this.flash_message("Failed to stop " + addon_id + "addon first. Will now delete its data anyway, but this may not succeed.");
+											this.flash_message("Failed to stop " + addon_id + " addon first. Will now delete its data anyway, but this may not succeed.");
 										})
 										.finally(() => {
 						                    window.API.postJson(
@@ -1590,7 +1590,12 @@
 						                    	if(this.debug){
 													console.log("power settings debug: delete_addon_data: response body: ", body);
 												}
-												this.flash_message("Addon data deleted for " + addon_id);
+												if(body.state === true){
+													this.flash_message("Addon data deleted for " + addon_id);
+												}
+												else{
+													this.flash_message("Could not delete data for " + addon_id);
+												}
 						                    })
 											.catch((err) => {
 												if(this.debug){
@@ -1615,13 +1620,13 @@
 										
 										window.API.setAddonSetting(addon_id, false)
                                         .then((result) => {
-											this.flash_message("Addon stopped succesfully");
+											this.flash_message("Addon stopped successfully");
                                         })
 										.catch((err) => {
 											if(this.debug){
-												console.error("power settings debug: caught error stopping addon before: ", release_addon_id, err);
+												console.error("power settings debug: caught error stopping addon before: ", addon_id, err);
 											}
-											this.flash_message("Failed to stop addon first. Will now delete addon data anyway.");
+											this.flash_message("Failed to stop addon first. Will now restore its backup anyway.");
 										})
 										.finally(() => {
 										    window.API.postJson(
@@ -1633,13 +1638,18 @@
 						                    	if(this.debug){
 													console.log("power settings debug: restore_addon_backup: response body: ", body);
 												}
-												this.flash_message("Restored addon " + addon_id);
+												if(body.state === true){
+													this.flash_message("Restored addon " + addon_id);
+												}
+												else{
+													this.flash_message("Could not restore addon " + addon_id);
+												}
 						                    })
 											.catch((err) => {
 												if(this.debug){
 													console.error("power settings debug: caught error calling restore_addon_backup: ", err);
 												}
-												this.flash_message("Connection error while requesting to delete addon " + addon_id);
+												this.flash_message("Connection error while requesting to restore addon " + addon_id);
 											});
 										});
 									    
@@ -1735,13 +1745,13 @@
 										
 										window.API.setAddonSetting(addon_id, false)
                                         .then((result) => {
-											this.flash_message(addon_id + " addon stopped succesfully");
+											this.flash_message(addon_id + " addon stopped successfully");
                                         })
 										.catch((err) => {
 											if(this.debug){
-												console.error("power settings debug: caught error stopping addon before: ", release_addon_id, err);
+												console.error("power settings debug: caught error stopping addon before: ", addon_id, err);
 											}
-											this.flash_message("Failed to stop " + addon_id + "addon first. Will now delete its data anyway, but this may not succeed.");
+											this.flash_message("Failed to stop " + addon_id + " addon first. Will now delete its data anyway, but this may not succeed.");
 										})
 										.finally(() => {
 						                    window.API.postJson(
@@ -1753,7 +1763,12 @@
 						                    	if(this.debug){
 													console.log("power settings debug: delete_addon_data: response body: ", body);
 												}
-												this.flash_message("Addon data deleted for " + addon_id);
+												if(body.state === true){
+													this.flash_message("Addon data deleted for " + addon_id);
+												}
+												else{
+													this.flash_message("Could not delete data for " + addon_id);
+												}
 						                    })
 											.catch((err) => {
 												if(this.debug){
@@ -1778,13 +1793,13 @@
 										
 										window.API.setAddonSetting(addon_id, false)
                                         .then((result) => {
-											this.flash_message("Addon stopped succesfully");
+											this.flash_message("Addon stopped successfully");
                                         })
 										.catch((err) => {
 											if(this.debug){
-												console.error("power settings debug: caught error stopping addon before: ", release_addon_id, err);
+												console.error("power settings debug: caught error stopping addon before: ", addon_id, err);
 											}
-											this.flash_message("Failed to stop addon first. Will now delete addon data anyway.");
+											this.flash_message("Failed to stop addon first. Will now restore its backup anyway.");
 										})
 										.finally(() => {
 										    window.API.postJson(
@@ -1796,13 +1811,18 @@
 						                    	if(this.debug){
 													console.log("power settings debug: restore_addon_backup: response body: ", body);
 												}
-												this.flash_message("Restored addon " + addon_id);
+												if(body.state === true){
+													this.flash_message("Restored addon " + addon_id);
+												}
+												else{
+													this.flash_message("Could not restore addon " + addon_id);
+												}
 						                    })
 											.catch((err) => {
 												if(this.debug){
 													console.error("power settings debug: caught error calling restore_addon_backup: ", err);
 												}
-												this.flash_message("Connection error while requesting to delete addon " + addon_id);
+												this.flash_message("Connection error while requesting to restore addon " + addon_id);
 											});
 										});
 									    
@@ -2169,7 +2189,14 @@
                             console.log("update_recovery_partition update response: ", body);
                         }
                         
-                        this.start_recovery_poll();
+                        if(body.state === true){
+                            this.start_recovery_poll();
+                        }
+                        else{
+                            document.getElementById('extension-power-settings-update-recovery-busy').style.display = 'none';
+                            document.getElementById('extension-power-settings-update-recovery-button').style.display = 'block';
+                            this.flash_message("Updating the recovery system is not possible at the moment");
+                        }
                         
                     }).catch((e) => {
                         console.error("power settings: Error starting update of recovery partition: ", e);
@@ -2207,7 +2234,7 @@
                             }).catch(console.error);
                         }
                         else{
-                            this.flash_message("Error, could not prepare sytem for manual update! Try rebooting and see what happens.");
+                            this.flash_message("Error, could not prepare system for manual update! Try rebooting and see what happens.");
                             document.getElementById('extension-power-settings-back-button').style.display = 'block';
                             document.getElementById('connectivity-scrim').classList.add('hidden');
                         }
@@ -2539,7 +2566,7 @@
                             window.location.pathname = "/extensions/power-settings/backup/candle_backup.tar";
                         }
                         else{
-                             this.flash_message("Sorry, an error occured while creating the backup");
+                             this.flash_message("Sorry, an error occurred while creating the backup");
                         }
                         document.getElementById('extension-power-settings-create-backup-button').style.display = 'block';
                         document.getElementById('extension-power-settings-backuping-spinner').style.display = 'none';
@@ -2724,13 +2751,14 @@
                             if(this.debug){
                                 console.log("switch_to_recovery response: ", body);
                             }
-                            if(body.state = 'ok'){
+                            if(body.state === true){
                                 document.getElementById('extension-power-settings-switch-to-recovery-busy-container').style.display = 'block';
                                 
                                 setTimeout(() => {
                                     
                                     console.log("40 seconds have passed. Time to check if the recovery partition is running");
                                     var message_counter = 0;
+                                    let previous_message = '';
                                     
                                     fetch('/message.json')
                                     .then(response => {
@@ -2749,7 +2777,10 @@
                                              .then((response) => response.json())
                                              .then((json) => {
                                                  //console.log(json);
-                                                 document.getElementById('message').innerHTML = json.message;
+                                                 const recovery_message_el = document.getElementById('extension-power-settings-switch-to-recovery-message');
+                                                 if(recovery_message_el){
+                                                     recovery_message_el.textContent = json.message;
+                                                 }
                     
                                                  if(json.message != previous_message){
                                                      previous_message = json.message;
@@ -2779,6 +2810,7 @@
                                 }).catch(console.error);
                             }
                             else{
+                                document.getElementById('extension-power-settings-switch-to-recovery-start-container').style.display = 'block';
                                 this.flash_message("Please upgrade the Update & Recovery system first");
                             }
                         
@@ -3127,7 +3159,7 @@
                 document.getElementById('allow-anonymous-mqtt-checkbox').addEventListener('change', () => {
 					const checkbox_state = document.getElementById('allow-anonymous-mqtt-checkbox').checked;
                     if(this.debug){
-                        console.log('power settings debug: allow anonymous MQTT checkbox value changed to: ', checkbox_state);
+                        console.log('power settings debug: allow anonymous MQTT checkbox vvalue changed to: ', checkbox_state);
                     }
                     window.API.postJson(
                         `/extensions/${this.id}/api/ajax`, {
@@ -3289,8 +3321,8 @@
             }
             
             // Show a pop-up modal message after a system update
-            if(typeof body.just_updated_via_recovery != 'undefined' && typeof body.updated_via_recovery_aborted != 'undefined' && typeof body.updated_via_recovery_interupted != 'undefined'){
-                if(body.just_updated_via_recovery || body.update_via_recovery_aborted || body.update_via_recovery_interupted){
+            if(typeof body.just_updated_via_recovery != 'undefined' && typeof body.updated_via_recovery_aborted != 'undefined' && typeof body.updated_via_recovery_interrupted != 'undefined'){
+                if(body.just_updated_via_recovery || body.update_via_recovery_aborted || body.update_via_recovery_interrupted){
                     var div = document.createElement('div');
                     div.setAttribute('id','extension-power-settings-just_updated-via-recovery-container');
                     var modal_html = '<div id="extension-power-settings-just_updated-via-recovery">'
@@ -3307,8 +3339,8 @@
                         modal_html += '<h1>The controller update process failed</h1><p>Please try again</p>';
                         div.style.background="red";
                     }
-                    else if(body.update_via_recovery_interupted){
-                        modal_html += '<h1>The controller update process was interupted</h1><p>Frankly it is amazing you are even seeing this message. You should probably run the update process again.</p>';
+                    else if(body.update_via_recovery_interrupted){
+                        modal_html += '<h1>The controller update process was interrupted</h1><p>Frankly it is amazing you are even seeing this message. You should probably run the update process again.</p>';
                         div.style.background="red";
                     }
                     modal_html += '<div style="text-align:right"><button id="extension-power-settings-just_updated-via-recovery-ok-button" class="text-button">OK</button></div></div>';
@@ -3440,7 +3472,7 @@
 						usb_tethering_enabled_checkbox_el.setAttribute('name','extension-power-settings-usb-tethering-enabled-checkbox');
 				
 						if(this.usb_tethering_enabled === true){
-							usb_tethering_enabled_checkbox_elchecked = true;
+							usb_tethering_enabled_checkbox_el.checked = true;
 						}
 				
 						usb_tethering_enabled_checkbox_el.addEventListener('change',() => {
@@ -3589,7 +3621,7 @@
 						                    console.log("power-settings debug: set_hotspot_ssid response: ", body);
 						                }
 						                if (body.state === true){
-											console.log("Hotspot SSID changed succesfully");
+											console.log("Hotspot SSID changed successfully");
 											hotspot_details_ssid_el.classList.add('extension-power-settings-hotspot-ssid-changed');
 						                    setTimeout(() => {
 						                    	hotspot_details_ssid_el.classList.remove('extension-power-settings-hotspot-ssid-changed');
@@ -3678,7 +3710,7 @@
 						                }
     
 						            }).catch((err) => {
-						                console.errror("caught error updating hotspot password via API: ", err);
+						                console.error("caught error updating hotspot password via API: ", err);
 						            });
 							
 								}
@@ -4737,7 +4769,7 @@
                                         if(body.updating_recovery_failed == true){
                                             document.getElementById('extension-power-settings-update-recovery-busy').style.display = 'none';
                                             document.getElementById('extension-power-settings-update-recovery-failed').style.display = 'block';
-                                            document.getElementById('extension-power-settings-update-recovery-step-hint').innerText = "";
+                                            document.getElementById('extension-power-settings-update-recovery-progress-hint').innerText = "";
                                         }
                                     }
                                     
@@ -5435,7 +5467,7 @@
 				
 				
 				if(typeof body.alt_original_version != 'undefined' && typeof body.recovery_version == 'number'){
-					// TODO: let user select disk images fron a list, which will them be installed onto the unused partition. Then users can switch between them.
+					// TODO: let user select disk images from a list, which will them be installed onto the unused partition. Then users can switch between them.
 					
 				}
                 
@@ -5612,7 +5644,7 @@
 								
                             }
                             else{
-                                document.getElementById("extension-power-settings-backup-file-selector-container").innerHTML =  '<p>An error occured while handling the uploaded file.</p>';
+                                document.getElementById("extension-power-settings-backup-file-selector-container").innerHTML =  '<p>An error occurred while handling the uploaded file.</p>';
                             }
 
       			      }).catch((err) => {
@@ -5958,7 +5990,7 @@
 						// Volume slider
 						
 						// <input type="range" min="1" max="100" value="50" class="slider" id="myRange">
-						if(typeof details.volume != 'undefined' && details.volume != null && details.volume != NaN){
+						if(typeof details.volume != 'undefined' && details.volume != null && !isNaN(details.volume)){
 							let volume_container_el = document.createElement('div');
 							volume_container_el.classList.add('extension-power-settings-audio-item-volume-slider-container');
 							
@@ -7343,7 +7375,7 @@
 			if(typeof body['disk_errors'] == 'number' && body['disk_errors'] > 0){
 				let disk_errors_warning_el = document.getElementById('extension-power-settings-disk-errors-warning');
 				if(disk_errors_warning_el){
-					disk_errors_warning.innerHTML = '<p>' + body['disk_errors'] + ' disk errors detected</p><p>Consider making a backup and then rebooting, which could fix small disk errors. If the SD card that Candle is running on is quite old, and these errors keep appearing, then you should consider switching to a new or more durable SD card.</p>';
+					disk_errors_warning_el.innerHTML = '<p>' + body['disk_errors'] + ' disk errors detected</p><p>Consider making a backup and then rebooting, which could fix small disk errors. If the SD card that Candle is running on is quite old, and these errors keep appearing, then you should consider switching to a new or more durable SD card.</p>';
 					disk_errors_warning_el.style.display = 'block';
 				}
 			}

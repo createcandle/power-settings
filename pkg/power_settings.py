@@ -19,10 +19,17 @@ import threading
 import urllib.request
 import functools
 import subprocess
+import shlex
 
 from .utils import *
 
 #import requests
+
+try:
+    import chardet
+except Exception as ex:
+    chardet = None
+    print("failed to import chardet library: " + str(ex))
 
 try:
     import pyedid
@@ -35,7 +42,7 @@ except Exception as ex:
 
 try:
     from gateway_addon import APIHandler, APIResponse, Database
-    #print("succesfully loaded APIHandler and APIResponse from gateway_addon")
+    #print("successfully loaded APIHandler and APIResponse from gateway_addon")
 except:
     print("Import APIHandler and APIResponse from gateway_addon failed. Your controller is much too old")
 
@@ -332,7 +339,7 @@ class PowerSettingsAPIHandler(APIHandler):
         # Factory reset
         self.keep_z2m_file_path = self.boot_path + '/keep_z2m.txt'
         self.keep_bluetooth_file_path = self.boot_path + '/keep_bluetooth.txt'
-        self.keep_bluetooth_file_path = self.boot_path + '/keep_matter.txt'
+        self.keep_matter_file_path = self.boot_path + '/keep_matter.txt'
         self.candle_zero_fill_file_path = self.boot_path + '/candle_zero_fill.txt'
 
         self.factory_reset_script_path = os.path.join(self.addon_dir, "factory_reset.sh") 
@@ -536,7 +543,7 @@ class PowerSettingsAPIHandler(APIHandler):
         self.alt_candle_version = 0
         self.recovery_partition_bits = 32
         self.latest_recovery_version = 2
-        self.busy_updating_recovery = 0  # higher values indicate steps in the process. 5 is a likely succesfull upgrade.
+        self.busy_updating_recovery = 0  # higher values indicate steps in the process. 5 is a likely successful upgrade.
         self.updating_recovery_failed = False
         self.should_start_recovery_update = False
         
@@ -934,7 +941,7 @@ class PowerSettingsAPIHandler(APIHandler):
         #if 'Show hotspot password' in config:
         #    self.show_hotspot_password = bool(config['Show hotspot password'])
         #    if self.DEBUG:
-        #        print("-Show hotspot pasword preference was in config: " + str(self.show_hotspot_password))
+        #        print("-Show hotspot password preference was in config: " + str(self.show_hotspot_password))
                 
                 
     
@@ -1114,11 +1121,11 @@ class PowerSettingsAPIHandler(APIHandler):
         if self.display_port2_name:
             [ self.display2_width, self.display2_height ] = self.get_hdmi_port_resolution(self.display_port2_name)
             if self.DEBUG:
-                print("self.display1_width: " + str(self.display2_width))
+                print("self.display2_width: " + str(self.display2_width))
 
             if 'display_resolution_' + str(self.display_port2_name) in self.persistent_data:
                 reso2 = str(self.persistent_data['display_resolution_' + str(self.display_port2_name)])
-                if str(self.display2_width) + 'x' + str(self.display2_height) != reso1:
+                if str(self.display2_width) + 'x' + str(self.display2_height) != reso2:
                     if self.DEBUG:
                         print("setting display port2: "  + str(self.display_port2_name) + ", to: " + reso2)
                     if reso2 == 'default':
@@ -1548,15 +1555,15 @@ class PowerSettingsAPIHandler(APIHandler):
                                 if self.exhibit_mode == False:
                                     keep_z2m = False
                                     if 'keep_z2m' in request.body:
-                                        reset_z2m = bool(request.body['keep_z2m'])
+                                        keep_z2m = bool(request.body['keep_z2m'])
                                 
                                     keep_bluetooth = False
                                     if 'keep_bluetooth' in request.body:
-                                        reset_bluetooth = bool(request.body['keep_bluetooth'])
+                                        keep_bluetooth = bool(request.body['keep_bluetooth'])
 
                                     keep_matter = False
                                     if 'keep_matter' in request.body:
-                                        reset_matter = not bool(request.body['keep_matter'])
+                                        keep_matter = bool(request.body['keep_matter'])
                                 
                                     deep_erase = False
                                     if 'deep_erase' in request.body:
@@ -1574,7 +1581,7 @@ class PowerSettingsAPIHandler(APIHandler):
                                     else:
                                         if self.DEBUG:
                                             print("removing keep_z2m.txt")
-                                        os.system('sudo rm ' + self.keep_z2m_file_path)
+                                        os.system('sudo rm -f ' + self.keep_z2m_file_path)
                                     
                                     if keep_bluetooth:
                                         if self.DEBUG:
@@ -1583,16 +1590,16 @@ class PowerSettingsAPIHandler(APIHandler):
                                     else:
                                         if self.DEBUG:
                                             print("removing keep_bluetooth.txt")
-                                        os.system('sudo rm ' + self.keep_bluetooth_file_path)
+                                        os.system('sudo rm -f ' + self.keep_bluetooth_file_path)
 
-                                    if keep_bluetooth:
+                                    if keep_matter:
                                         if self.DEBUG:
-                                            print("creating keep_bluetooth.txt")
-                                        os.system('sudo touch ' + self.keep_bluetooth_file_path)
+                                            print("creating keep_matter.txt")
+                                        os.system('sudo touch ' + self.keep_matter_file_path)
                                     else:
                                         if self.DEBUG:
-                                            print("removing keep_bluetooth.txt")
-                                        os.system('sudo rm ' + self.keep_bluetooth_file_path)
+                                            print("removing keep_matter.txt")
+                                        os.system('sudo rm -f ' + self.keep_matter_file_path)
 
                                     if deep_erase:
                                         if self.DEBUG:
@@ -1600,8 +1607,8 @@ class PowerSettingsAPIHandler(APIHandler):
                                         os.system('sudo touch ' + self.candle_zero_fill_file_path)
                                     else:
                                         if self.DEBUG:
-                                            print("removing keep_bluetooth.txt")
-                                        os.system('sudo rm ' + self.candle_zero_fill_file_path)
+                                            print("removing candle_zero_fill.txt")
+                                        os.system('sudo rm -f ' + self.candle_zero_fill_file_path)
                                        
                                     
                                 
@@ -1660,14 +1667,14 @@ class PowerSettingsAPIHandler(APIHandler):
                                     if 'default_id' in request.body:
                                         if self.DEBUG:
                                             print("set_audio: setting default pipewire output to default_id: ", str(request.body['default_id']))
-                                        response = run_command('wpctl set-default ' + str(request.body['default_id']))
+                                        response = run_command('wpctl set-default ' + shlex.quote(str(int(request.body['default_id']))))
                                         self.check_pipewire()
                                         state = True
                                         
                                     elif 'pipewire_id' in request.body and 'volume' in request.body:
                                         if self.DEBUG:
                                             print("set_audio: setting volume of pipewire_id: ", str(request.body['pipewire_id']), ", to: ", str(request.body['volume']))
-                                        response = run_command('wpctl set-volume ' + str(request.body['pipewire_id']) + ' ' + str(request.body['volume']) + '%')
+                                        response = run_command('wpctl set-volume ' + shlex.quote(str(int(request.body['pipewire_id']))) + ' ' + shlex.quote(str(int(float(request.body['volume']))) + '%'))
                                         #self.check_pipewire()
                                         state = True
                                         if self.DEBUG:
@@ -1709,9 +1716,9 @@ class PowerSettingsAPIHandler(APIHandler):
                                                 del self.persistent_data['config_txt_lines']['respeaker']
                                             if selected_respeaker_type != '':
                                                 self.persistent_data['config_txt_lines']['respeaker'] = ['dtoverlay=respeaker-' + str(self.persistent_data['selected_respeaker_type'])]
-                                                os.system('sudo touch ' + str(self.boot_path) + '/candle_repeaker.txt')
-                                            elif os.path.isfile(str(self.boot_path) + '/candle_repeaker.txt'):
-                                                os.system('sudo rm ' + str(self.boot_path) + '/candle_repeaker.txt')  
+                                                os.system('sudo touch ' + str(self.boot_path) + '/candle_respeaker.txt')
+                                            elif os.path.isfile(str(self.boot_path) + '/candle_respeaker.txt'):
+                                                os.system('sudo rm ' + str(self.boot_path) + '/candle_respeaker.txt')  
                                             if self.DEBUG:
                                                 print("self.persistent_data['config_txt_lines']: ", json.dumps(self.persistent_data['config_txt_lines'],indent=4))
                                                 print("calling update_config_txt")
@@ -1752,7 +1759,11 @@ class PowerSettingsAPIHandler(APIHandler):
                                 self.display1_details = ''
                                 self.display2_details = ''
                                 self.display1_name = 'Display 1'
-                                self.display2_name = 'Display 1'
+                                self.display2_name = 'Display 2'
+                                self.display1_width = 0
+                                self.display1_height = 0
+                                self.display2_width = 0
+                                self.display2_height = 0
                                 self.display_port1_name = ''
                                 self.display_port2_name = ''
                                 
@@ -1869,6 +1880,8 @@ class PowerSettingsAPIHandler(APIHandler):
                                         connected_port_names = run_command("DISPLAY=:0 xrandr | grep ' connected'")
                                         if isinstance(connected_port_names,str) and "Can't open display" not in connected_port_names:
                                             for connected_port in connected_port_names.splitlines():
+                                                # Lines look like "HDMI-2 connected 1920x1080+0+0 ...", so compare only the port name
+                                                connected_port = connected_port.strip().split(' ')[0]
                                                 if connected_port == self.display_port1_name:
                                                     self.display1_available = True
                                                 if connected_port == self.display_port2_name:
@@ -1877,17 +1890,35 @@ class PowerSettingsAPIHandler(APIHandler):
                                         #subprocess.check_output
                                         xrand_verbose_check = run_command("DISPLAY=:0 xrandr --verbose")
                                         if isinstance(xrand_verbose_check,str) and "Can't open display" not in xrand_verbose_check:
-                                            edids = pyedid.get_edid_from_xrandr_verbose(str(xrand_verbose_check))
-                                            if self.DEBUG:
-                                                print("edids 1: " + str(edids))
-                                        
-                                            for x, edid in enumerate(edids):
+                                            # Split the output into one section per port, so that each EDID is linked to the port it came from.
+                                            # Previously the EDIDs were matched by position, so a single display on the second HDMI port
+                                            # had its details attached to display 1, and then showed up as two displays.
+                                            xrandr_port_sections = {}
+                                            current_port_name = None
+                                            for xrandr_line in str(xrand_verbose_check).splitlines():
+                                                if len(xrandr_line) and not xrandr_line[0].isspace() and not xrandr_line.startswith('Screen'):
+                                                    current_port_name = xrandr_line.split(' ')[0]
+                                                    xrandr_port_sections[current_port_name] = ''
+                                                if current_port_name != None:
+                                                    xrandr_port_sections[current_port_name] += xrandr_line + '\n'
+                                            
+                                            for port_name, port_section in xrandr_port_sections.items():
+                                                if port_name != self.display_port1_name and port_name != self.display_port2_name:
+                                                    continue
+                                                edids = pyedid.get_edid_from_xrandr_verbose(port_section)
                                                 if self.DEBUG:
-                                                    print(x, pyedid.parse_edid(edid))
-                                                if x == 0:
-                                                    self.display1_details = str(pyedid.parse_edid(edid))
-                                                if x == 1:
-                                                    self.display2_details = str(pyedid.parse_edid(edid))
+                                                    print("edids for port " + str(port_name) + ": " + str(edids))
+                                                if len(edids) == 0:
+                                                    continue
+                                                try:
+                                                    edid_details = str(pyedid.parse_edid(edids[0]))
+                                                except Exception as ex:
+                                                    print("could not parse EDID of port " + str(port_name) + ": " + str(ex))
+                                                    continue
+                                                if port_name == self.display_port1_name:
+                                                    self.display1_details = edid_details
+                                                else:
+                                                    self.display2_details = edid_details
                                 
                                 
                                 
@@ -2158,7 +2189,7 @@ class PowerSettingsAPIHandler(APIHandler):
                                                 touchscreen-size-y      Touchscreen Y resolution (default 600)
                                                 touchscreen-inverted-x  Invert touchscreen X coordinates (default 0)
                                                 touchscreen-inverted-y  Invert touchscreen Y coordinates (default 0)
-                                                touchscreen-swapped-x-y Swap X and Y cordinates (default 0)
+                                                touchscreen-swapped-x-y Swap X and Y coordinates (default 0)
                                     
                                         """
                                         
@@ -2549,12 +2580,12 @@ class PowerSettingsAPIHandler(APIHandler):
                                     new_ssid = str(request.body['ssid'])
                                     if len(new_ssid) > 3 and len(new_ssid) < 32:
                                         self.hotspot_ssid = new_ssid
-                                        os.system('echo "' + str(new_ssid) + '" | sudo tee ' + str(self.candle_hotspot_ssid_file_path))
+                                        os.system('printf "%s\\n" ' + shlex.quote(new_ssid) + ' | sudo tee ' + str(self.candle_hotspot_ssid_file_path))
                                         #os.system('nmcli con modify Candle_hotspot wifi-sec.key-mgmt sae wifi-sec.psk "' + str(new_password) + '"')
                                         if os.path.isfile(self.candle_hotspot_file_path):
-                                            os.system('nmcli con down Candle_hotspot; nmcli con modify Candle_hotspot ssid "' + str(new_ssid) + '"; nmcli con up Candle_hotspot')
+                                            os.system('nmcli con down Candle_hotspot; nmcli con modify Candle_hotspot ssid ' + shlex.quote(new_ssid) + '; nmcli con up Candle_hotspot')
                                         else:
-                                            os.system('nmcli con down Candle_hotspot; nmcli con modify Candle_hotspot ssid "' + str(new_ssid) + '"')
+                                            os.system('nmcli con down Candle_hotspot; nmcli con modify Candle_hotspot ssid ' + shlex.quote(new_ssid))
                                         state = True
                                 
                                 return APIResponse(
@@ -2614,7 +2645,7 @@ class PowerSettingsAPIHandler(APIHandler):
                                     if self.DEBUG:
                                         print("allow_home_network_access: ", allow_home_network_access)
                                     if allow_home_network_access == True:
-                                        if not os.path.exists(self.candle_hotspot_block_ip4_internet_path):
+                                        if not os.path.exists(self.candle_hotspot_home_network_access_path):
                                             os.system('sudo touch ' + str(self.candle_hotspot_home_network_access_path))
                                             os.system('sudo pkill -f dnsmasq ')
                                             if self.DEBUG:
@@ -2622,7 +2653,7 @@ class PowerSettingsAPIHandler(APIHandler):
                                         else:
                                             if self.DEBUG:
                                                 print("home_network_access: file already exists: ", str(self.candle_hotspot_home_network_access_path))
-                                    elif os.path.exists(self.candle_hotspot_block_ip4_internet_path):
+                                    elif os.path.exists(self.candle_hotspot_home_network_access_path):
                                         os.system('sudo rm ' + str(self.candle_hotspot_home_network_access_path))
                                         os.system('sudo pkill -f dnsmasq ')
                                         if self.DEBUG:
@@ -2630,7 +2661,7 @@ class PowerSettingsAPIHandler(APIHandler):
                                     else:
                                         if self.DEBUG:
                                             print("home_network_access: file already removed: ", str(self.candle_hotspot_home_network_access_path))
-                                    state = true
+                                    state = True
 
                                 return APIResponse(
                                   status=200,
@@ -2646,9 +2677,9 @@ class PowerSettingsAPIHandler(APIHandler):
                                     new_password = str(request.body['password'])
                                     if len(new_password) > 7 and len(new_password) < 64:
                                         self.hotspot_password = new_password
-                                        os.system('echo "' + str(new_password) + '" | sudo tee ' + str(self.candle_hotspot_password_file_path))
+                                        os.system('printf "%s\\n" ' + shlex.quote(new_password) + ' | sudo tee ' + str(self.candle_hotspot_password_file_path))
                                         #os.system('nmcli con modify Candle_hotspot wifi-sec.key-mgmt sae wifi-sec.psk "' + str(new_password) + '"')
-                                        os.system('nmcli con modify Candle_hotspot wifi-sec.psk "' + str(new_password) + '"')
+                                        os.system('nmcli con modify Candle_hotspot wifi-sec.psk ' + shlex.quote(new_password))
                                         
                                         state = True
                                 
@@ -2792,7 +2823,7 @@ class PowerSettingsAPIHandler(APIHandler):
                                             
                                                 if os.path.isfile(self.system_update_script_path):
                                                     if self.DEBUG:
-                                                        print("system update script succesfully downloaded to data dir")
+                                                        print("system update script successfully downloaded to data dir")
                                                 
                                                     use_post_bootup = False # temporarily disabling this; how to get environment variables in there?
                                                     if self.post_bootup_actions_supported and use_post_bootup == True:
@@ -2965,7 +2996,7 @@ class PowerSettingsAPIHandler(APIHandler):
                                 if self.DEBUG:
                                     print("handling files check")
                                 
-                                files_check_output = "An error occured"
+                                files_check_output = "An error occurred"
                                 try:
                                     if os.path.isfile(self.home_path + '/candle/files_check.sh'):
                                         files_check_output = run_command(self.home_path + "/candle/files_check.sh")
@@ -3246,6 +3277,7 @@ class PowerSettingsAPIHandler(APIHandler):
                             elif action == 'get_stats':
                                 self.attached_devices = []
                                 free_memory = '?'
+                                extra_usb_power = False
                                 system_warnings = ''
                                 if os.path.isdir('/sys'):
                                     
@@ -3511,9 +3543,7 @@ class PowerSettingsAPIHandler(APIHandler):
                                         if self.DEBUG:
                                             print("extra_usb_power was already disabled")
                                     
-                                    self.update_config_txt()
-                                    
-                                    state = True
+                                    state = self.update_config_txt()
                                 
                                 return APIResponse(
                                   status=200,
@@ -3586,7 +3616,7 @@ class PowerSettingsAPIHandler(APIHandler):
                                 state = False
                                 if self.DEBUG:
                                     print("in set_addon_settings")
-                                if self.exhibit_mode == False and 'addon_id' in request.body and isinstance(request.body['addon_id'],str) and 'settings' in request.body and 'enabled' in request.body['settings'] and isinstance(request.body['settings']['enabled'],bool):
+                                if self.exhibit_mode == False and 'addon_id' in request.body and isinstance(request.body['addon_id'],str) and re.match(r'^[A-Za-z0-9_.-]+$', request.body['addon_id']) and 'settings' in request.body and 'enabled' in request.body['settings'] and isinstance(request.body['settings']['enabled'],bool):
                                     if self.DEBUG:
                                         print("set_addon_settings: provided addon_id: ", request.body['addon_id'])
                                     
@@ -3642,6 +3672,93 @@ class PowerSettingsAPIHandler(APIHandler):
                                     #if isinstance(addon_settings,str):
                                         
                                     
+                                return APIResponse(
+                                  status=200,
+                                  content_type='application/json',
+                                  content=json.dumps({'state':state}),
+                                )
+                            
+                            # Delete the data directory of an addon (from the addon backups list on the backup page)
+                            elif action == 'delete_addon_data':
+                                state = False
+                                message = ''
+                                if self.exhibit_mode == False and 'addon_id' in request.body and isinstance(request.body['addon_id'],str) and re.match(r'^[A-Za-z0-9_.-]+$', request.body['addon_id']) and request.body['addon_id'] not in ('.','..',self.addon_id):
+                                    addon_data_dir = os.path.join(str(self.user_profile['dataDir']), request.body['addon_id'])
+                                    try:
+                                        if os.path.isdir(addon_data_dir):
+                                            shutil.rmtree(addon_data_dir)
+                                            if self.DEBUG:
+                                                print("delete_addon_data: deleted: ", addon_data_dir)
+                                        state = True
+                                    except Exception as ex:
+                                        message = 'Could not delete addon data'
+                                        print("delete_addon_data: caught error: ", ex)
+                                else:
+                                    message = 'Invalid addon id'
+                                
+                                return APIResponse(
+                                  status=200,
+                                  content_type='application/json',
+                                  content=json.dumps({'state':state, 'message':message}),
+                                )
+                            
+                            
+                            # Replace an addon with the backup copy that was made of it earlier
+                            elif action == 'restore_addon_backup':
+                                state = False
+                                message = ''
+                                if self.exhibit_mode == False and 'addon_id' in request.body and isinstance(request.body['addon_id'],str) and re.match(r'^[A-Za-z0-9_.-]+$', request.body['addon_id']) and request.body['addon_id'] not in ('.','..',self.addon_id):
+                                    backup_source_dir = os.path.join(str(self.addon_backups_dir), request.body['addon_id'])
+                                    restore_target_dir = os.path.join(str(self.user_profile['addonsDir']), request.body['addon_id'])
+                                    if os.path.isdir(backup_source_dir):
+                                        try:
+                                            if os.path.isdir(restore_target_dir):
+                                                shutil.rmtree(restore_target_dir)
+                                            shutil.copytree(backup_source_dir, restore_target_dir, symlinks=True)
+                                            state = True
+                                            if self.DEBUG:
+                                                print("restore_addon_backup: restored: ", backup_source_dir, " -> ", restore_target_dir)
+                                        except Exception as ex:
+                                            message = 'Could not restore addon backup'
+                                            print("restore_addon_backup: caught error: ", ex)
+                                    else:
+                                        message = 'No backup found for this addon'
+                                else:
+                                    message = 'Invalid addon id'
+                                
+                                return APIResponse(
+                                  status=200,
+                                  content_type='application/json',
+                                  content=json.dumps({'state':state, 'message':message}),
+                                )
+                            
+                            
+                            # Make the next boot read-write, so that a system update can be done
+                            elif action == 'disable_overlay':
+                                state = False
+                                if self.exhibit_mode == False and os.path.isdir(self.boot_path):
+                                    os.system('sudo touch ' + str(self.boot_path) + '/candle_rw_once.txt')
+                                    if self.old_overlay_active:
+                                        if self.DEBUG:
+                                            print("disable_overlay: disabling old raspi-config overlay system")
+                                        os.system('sudo raspi-config nonint disable_bootro')
+                                        os.system('sudo raspi-config nonint disable_overlayfs')
+                                    state = os.path.isfile(str(self.boot_path) + '/candle_rw_once.txt')
+                                
+                                return APIResponse(
+                                  status=200,
+                                  content_type='application/json',
+                                  content=json.dumps({'state':state}),
+                                )
+                            
+                            
+                            # Start updating the recovery partition (in the background)
+                            elif action == 'update_recovery_partition':
+                                state = False
+                                if self.exhibit_mode == False and self.allow_update_via_recovery and (self.busy_updating_recovery == 0 or self.busy_updating_recovery == 5):
+                                    threading.Thread(target=self.update_recovery_partition, daemon=True).start()
+                                    state = True
+                                
                                 return APIResponse(
                                   status=200,
                                   content_type='application/json',
@@ -3960,7 +4077,8 @@ class PowerSettingsAPIHandler(APIHandler):
             avahi_scan_result = subprocess.check_output(avahi_browse_command) #.decode()) # , universal_newlines=True, stdout=subprocess.PIPE
             avahi_encoding = 'latin1'
             try:
-                avahi_encoding = chardet.detect(avahi_scan_result)['encoding']
+                if chardet is not None:
+                    avahi_encoding = chardet.detect(avahi_scan_result)['encoding'] or 'latin1'
                 if self.DEBUG:
                     print("debug: detected avahi output encoding: " + str(avahi_encoding))
             except Exception as ex:
@@ -4217,7 +4335,7 @@ class PowerSettingsAPIHandler(APIHandler):
                         log_meta_file.write(str(log_meta))
                     if self.DEBUG:
                         if os.path.exists(str(self.log_meta_file_path)):
-                            print("log meta file saved succesfully")
+                            print("log meta file saved successfully")
                         else:
                             print("log meta file failed to save: " + str(self.log_meta_file_path))
                 
@@ -4320,8 +4438,13 @@ class PowerSettingsAPIHandler(APIHandler):
         if self.DEBUG:
             print("debug: in initial_addons_backup")
 
-        for path, dirs, files in os.walk(self.addon_backups_dir):
-            for d in dirs:
+        if not os.path.isdir(str(self.user_profile['addonsDir'])):
+            return
+        if not os.path.isdir(self.addon_backups_dir):
+            os.makedirs(self.addon_backups_dir, exist_ok=True)
+        
+        for d in sorted(os.listdir(str(self.user_profile['addonsDir']))):
+            if not str(d).startswith('.'):
                 if len(str(d)) > 2 and str(d) != 'package':
                     source_dir = os.path.join(str(self.user_profile['addonsDir']),str(d))
                     target_dir = os.path.join(str(self.addon_backups_dir),str(d))
@@ -4388,7 +4511,7 @@ class PowerSettingsAPIHandler(APIHandler):
                 # Check if the recovery partition was mounted properly
                 if os.path.exists(candle_recovery_text_path) == False and os.path.exists(candle_version_text_path) == False:
                     if self.DEBUG:
-                        print("ERROR, mounting recovery partition failed") # could be a rare occurance of an unformatted recovery partition
+                        print("ERROR, mounting recovery partition failed") # could be a rare occurrence of an unformatted recovery partition
                         if os.path.exists(os.path.join(self.recovery_partition_mount_point,'bin')):
                             print("However, /bin does exist, so the partition is mounted? Very strange")
                             # TODO: inform user that there's a squatter
@@ -4410,7 +4533,7 @@ class PowerSettingsAPIHandler(APIHandler):
                         self.recovery_partition_bits = 64
                     
                     
-                    # Check if the kernel modules of the recovery partition are the correct version, since the recovery partion is started with the kernel from the system partion.
+                    # Check if the kernel modules of the recovery partition are the correct version, since the recovery partition is started with the kernel from the system partition.
                     # But only make the effort if the system isn't connected via Ethernet already.
                     """
                     uname_parts = run_command('uname -a').split()
@@ -4593,7 +4716,7 @@ class PowerSettingsAPIHandler(APIHandler):
                 # Good to go!
                 else:
                     if self.DEBUG:
-                        print("recovery image file was downloaded and extracted succesfully")
+                        print("recovery image file was downloaded and extracted successfully")
                     self.busy_updating_recovery = 3
                 
                     #os.system('sudo mkfs -g -t ext4 /dev/mmcblk0p3 -F') # format the partition first
@@ -4692,19 +4815,19 @@ class PowerSettingsAPIHandler(APIHandler):
                 # save information to candle_log.txt
                 date_string = run_command('date')
                 if self.DEBUG:
-                    print("date: " + str(date))    
+                    print("date: " + str(date_string))    
                 os.system('echo "' + str(date_string) + ' expanding user partition" | sudo tee -a ' + str(self.boot_path) + '/candle_log.txt')
                 os.system('sudo fdisk -l | sudo tee -a ' + str(self.boot_path) + '/candle_log.txt')
                 if os.path.exists(self.home_path + '/.webthings/candle.log'):
                     os.system('echo "' + str(date_string) + ' expanding user partition" | sudo tee -a ' + str(self.home_path) + '/.webthings/candle.log')
             
                 start_sector = run_command("sudo fdisk -l | grep mmcblk0p4 | awk '{print $2}' | tr -d '\n'")
-                if start_sector.isdigit() and len(start_sector) > 4:
+                if isinstance(start_sector, str) and start_sector.isdigit() and len(start_sector) > 4:
                     if self.DEBUG:
                         print("start sector: " + str(start_sector))
             
                     #expand_command = 'echo -e "d\n4\nn\np\n' + str(start_sector) + '\n\nN\np\nq" | sudo fdisk /dev/mmcblk0'
-                    expand_command = 'echo -e "d\n4\nn\np\n' + str(start_sector) + '\n\nN\nw\nq" | sudo fdisk /dev/mmcblk0'
+                    expand_command = 'printf "d\\n4\\nn\\np\\n' + str(start_sector) + '\\n\\nN\\nw\\nq\\n" | sudo fdisk /dev/mmcblk0'
                     #expand_string = "d\n4\nn\np\n" + str(start_sector) + "\n\nN\nw\nq"
                     if self.DEBUG:
                         print("expand_command: " + str(expand_command))
@@ -4932,26 +5055,26 @@ class PowerSettingsAPIHandler(APIHandler):
             
                 if new_config_txt:
                     new_config_txt += '\n\n\n'
-                    contents = run_safe_command('cat /boot/firmware/config.txt')
+                    contents = run_safe_command('cat ' + str(self.config_txt_path))
                     
                     if self.DEBUG:
                         print("--------------------\n\n\ncontents: \n" + str(contents) + "\n\n\n-------------------------")
                     
-                    if isinstance(contents,str) and '#POWER_SETTINGS_START' in str(contents):
-                        #print("old config.txt contents: ", str(contents))
-                        
-                        contents = str(contents).split('#POWER_SETTINGS_START')[0]
-                        contents = str(contents).rstrip()
+                    if isinstance(contents,str):
+                        # Remove the previous section that this addon wrote (if any), then append the new one
+                        if '#POWER_SETTINGS_START' in contents:
+                            contents = contents.split('#POWER_SETTINGS_START')[0]
+                        contents = contents.rstrip()
             
                         contents = contents + new_config_txt
                         if self.DEBUG:
                             print("writing new config.txt: \n++++++++++++++++++++++++\n\n\n" + str(contents) + "\n\n\n++++++++++++++++++++++++")
                         
-                        #os.system("echo '" + str(repr(contents)) + "' | sudo tee " + str(self.config_txt_path))
-                        os.system("echo '" + str(contents.replace('\n','\\n')) + "' | sudo tee " + str(self.config_txt_path))
-                        #f.seek(0)
-                        #f.write(str(contents))
-                        #f.truncate()
+                        # Write via a temporary file, so that quotes or backslashes in config.txt can't break a shell command
+                        temp_config_txt_path = '/tmp/power_settings_new_config.txt'
+                        with open(temp_config_txt_path, 'w') as f:
+                            f.write(contents)
+                        os.system('sudo cp ' + str(temp_config_txt_path) + ' ' + str(self.config_txt_path))
             
                         return True
         
