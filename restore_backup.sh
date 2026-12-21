@@ -145,7 +145,7 @@ else
                         mv ./package "/home/pi/.webthings/addons/$directory"
                         chown -R pi:pi "/home/pi/.webthings/addons/$directory"
                         chmod -R 0755 "/home/pi/.webthings/addons/$directory"
-                        echo "Candle: restoring backup: successfully downloaded addon: $directory"
+                        echo "Candle: restoring backup: succesfully downloaded addon: $directory"
                     fi
                     rm missing.tar
                 else
@@ -196,23 +196,19 @@ if [ ! -f /home/pi/.webthings/log/logs.sqlite3 ]; then
 				if [[ "$LINE" == *\|* ]]; then
 		  	    	echo "Line seems valid"
 			
-					ID=$(echo "$LINE" | cut -d '|' -f 1)
-					DESCR=$(echo "$LINE" | cut -d '|' -f 2)
-					MAXAGE=$(echo "$LINE" | cut -d '|' -f 3)
+					ID=$(echo $LINE | cut -d '|' -f 1)
+					DESCR=$(echo $LINE | cut -d '|' -f 2)
+					MAXAGE=$(echo $LINE | cut -d '|' -f 3)
 					echo "ID: $ID"
 					echo "DESCR: $DESCR"
 					echo "MAXAGE: $MAXAGE"
 			
-					if [ -n "$ID" ] && [ -n "$DESCR" ] && [ -n "$MAXAGE" ]; then
+					if [ -n "$ID" ] && [ -n "$DESCR" ] && [ -n "MAXAGE" ]; then
 						#sqlite3 /home/pi/.webthings/log/logs.sqlite3 'INSERT INTO metricIds (id, descr, maxAge) VALUES ($ID, $DESCR, $MAXAGE);'
 				
 						
 				
-						# Escape single quotes for SQL, and quote the variables so that descriptions with spaces stay intact
-						SQL_ID="${ID//\'/\'\'}"
-						SQL_DESCR="${DESCR//\'/\'\'}"
-						SQL_MAXAGE="${MAXAGE//\'/\'\'}"
-						printf "INSERT INTO metricIds VALUES ('%s', '%s', '%s');" "$SQL_ID" "$SQL_DESCR" "$SQL_MAXAGE" | sqlite3 /home/pi/.webthings/log/logs.sqlite3
+						(printf "INSERT INTO metricIds VALUES ('%s', '%s', '%s');" $ID $DESCR $MAXAGE) | sqlite3 /home/pi/.webthings/log/logs.sqlite3
 				
 					else
 						echo "A VALUE WAS EMPTY, NOT WRITING TO LOGS DB!"
