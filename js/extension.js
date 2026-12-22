@@ -7034,7 +7034,7 @@
 
 
 			// Voltage
-			console.log("body.power_supply_voltage: ", typeof body.power_supply_voltage, body.power_supply_voltage);
+			//console.log("body.power_supply_voltage: ", typeof body.power_supply_voltage, body.power_supply_voltage);
 			if(typeof body.power_supply_voltage == 'string' && !isNaN(body.power_supply_voltage)){
 				if(this.debug){
                     console.log("power settings debug: power_supply_voltage: ", body.power_supply_voltage);
@@ -7073,13 +7073,15 @@
 						}
 						try{
 							const voltage_sparkline_svg = this.sparkline(this.measured_voltages);
-							console.log("voltage_sparkline_svg: ", voltage_sparkline_svg)
+							//console.log("voltage_sparkline_svg: ", voltage_sparkline_svg)
 							if(voltage_sparkline_svg){
 								power_supply_voltage_el.appendChild(voltage_sparkline_svg);
 							}
 						}
 						catch(err){
-							console.error("power settings: parse_get_stats: caught error generating voltage sparkline: ", err);
+							if(this.debug){
+								console.error("power settings: parse_get_stats: caught error generating voltage sparkline: ", err);
+							}
 						}
 					}
 					
@@ -7173,7 +7175,9 @@
 						
 					}
 					else{
-						console.error("could not find #extension-power-settings-total-memory");
+						if(this.debug){
+							console.error("could not find #extension-power-settings-total-memory");
+						}
 					}
 					
 				}
