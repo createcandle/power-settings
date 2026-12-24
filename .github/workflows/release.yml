@@ -1,0 +1,16 @@
+name: Release
+
+on:
+  release:
+    types: [created]
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: createcandle/addon-releaser/.github/workflows/release.yml@main
+    # Only needed when this addon differs from the defaults:
+    # with:
+    #   python-versions: '["3.9", "3.11", "3.13"]'
+    #   build-armv7: false
+    #   apt-packages: 'libffi-dev'
